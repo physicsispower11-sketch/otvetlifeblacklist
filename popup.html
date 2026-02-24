@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Otvet Blacklist</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    width: 340px;
+    min-height: 200px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #0f0f1a;
+    color: #e0e0f0;
+    font-size: 13px;
+  }
+
+  .header {
+    background: #1a1a2e;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid #2a2a40;
+  }
+
+  .header h1 {
+    font-size: 15px;
+    font-weight: 700;
+    color: #fff;
+    letter-spacing: 0.3px;
+  }
+
+  .header h1 span {
+    color: #e74c3c;
+  }
+
+  /* Toggle switch */
+  .toggle-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toggle-label {
+    font-size: 11px;
+    color: #888;
+  }
+
+  .toggle {
+    position: relative;
+    width: 38px;
+    height: 20px;
+  }
+
+  .toggle input { display: none; }
+
+  .toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #333;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .toggle-slider::after {
+    content: '';
+    position: absolute;
+    left: 3px;
+    top: 3px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #666;
+    transition: transform 0.2s, background 0.2s;
+  }
+
+  .toggle input:checked + .toggle-slider { background: #27ae60; }
+  .toggle input:checked + .toggle-slider::after {
+    transform: translateX(18px);
+    background: #fff;
+  }
+
+  /* Stats bar */
+  .stats {
+    padding: 10px 16px;
+    font-size: 11px;
+    color: #666;
+    border-bottom: 1px solid #1e1e30;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .stats span { color: #e74c3c; font-weight: 700; }
+
+  .btn-clear-all {
+    background: transparent;
+    border: 1px solid #c0392b;
+    color: #c0392b;
+    padding: 3px 8px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 11px;
+    transition: background 0.15s;
+  }
+
+  .btn-clear-all:hover { background: #c0392b; color: #fff; }
+
+  /* Search */
+  .search-wrap {
+    padding: 10px 16px;
+    border-bottom: 1px solid #1e1e30;
+  }
+
+  .search-wrap input {
+    width: 100%;
+    background: #1a1a2e;
+    border: 1px solid #2a2a40;
+    color: #e0e0f0;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .search-wrap input:focus { border-color: #e74c3c; }
+  .search-wrap input::placeholder { color: #444; }
+
+  /* List */
+  .list {
+    max-height: 320px;
+    overflow-y: auto;
+    padding: 8px 0;
+  }
+
+  .list::-webkit-scrollbar { width: 5px; }
+  .list::-webkit-scrollbar-track { background: transparent; }
+  .list::-webkit-scrollbar-thumb { background: #333; border-radius: 3px; }
+
+  .item {
+    display: flex;
+    align-items: center;
+    padding: 8px 16px;
+    gap: 10px;
+    transition: background 0.15s;
+  }
+
+  .item:hover { background: #1a1a2e; }
+
+  .item-avatar {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #2a2a3e;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    flex-shrink: 0;
+    color: #e74c3c;
+    font-weight: 700;
+  }
+
+  .item-info {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .item-nick {
+    font-weight: 600;
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: #e0e0f0;
+  }
+
+  .item-id {
+    font-size: 10px;
+    color: #555;
+    margin-top: 1px;
+  }
+
+  .item-link {
+    font-size: 10px;
+    color: #555;
+    text-decoration: none;
+  }
+  .item-link:hover { color: #888; text-decoration: underline; }
+
+  .btn-remove {
+    background: transparent;
+    border: 1px solid #333;
+    color: #888;
+    width: 26px;
+    height: 26px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.15s, color 0.15s;
+    line-height: 1;
+  }
+
+  .btn-remove:hover { border-color: #e74c3c; color: #e74c3c; }
+
+  .empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #444;
+    font-size: 12px;
+    line-height: 1.8;
+  }
+
+  .empty .icon { font-size: 28px; margin-bottom: 8px; }
+
+  /* Disabled overlay */
+  body.disabled .list,
+  body.disabled .search-wrap,
+  body.disabled .stats .btn-clear-all {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Otvet <span>Blacklist</span></h1>
+  <div class="toggle-wrap">
+    <span class="toggle-label" id="toggle-label">Вкл</span>
+    <label class="toggle">
+      <input type="checkbox" id="toggle-enabled" checked>
+      <span class="toggle-slider"></span>
+    </label>
+  </div>
+</div>
+
+<div class="stats">
+  <div>В чёрном списке: <span id="count">0</span> пользователей</div>
+  <button class="btn-clear-all" id="btn-clear-all">Очистить всё</button>
+</div>
+
+<div class="search-wrap">
+  <input type="text" id="search" placeholder="Поиск по нику или ID...">
+</div>
+
+<div class="list" id="list"></div>
+
+<script src="popup.js"></script>
+</body>
+</html>

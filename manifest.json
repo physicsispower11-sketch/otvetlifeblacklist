@@ -1,0 +1,52 @@
+{
+  "manifest_version": 2,
+  "name": "Otvet Blacklist",
+  "version": "1.2",
+  "description": "Блеклист пользователей на otvet.live и зеркалах",
+  "permissions": [
+    "storage",
+    "activeTab",
+    "http://185.158.155.9:8000/*",
+    "*://otvet.live/*",
+    "*://www.otvet.live/*",
+    "*://otvet.life/*",
+    "*://www.otvet.life/*",
+    "*://live-otvet.online/*",
+    "*://www.live-otvet.online/*",
+    "*://otvet.mail.ru/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://185.158.155.9:8000/*",
+        "*://otvet.live/*",
+        "*://www.otvet.live/*",
+        "*://otvet.life/*",
+        "*://www.otvet.life/*",
+        "*://live-otvet.online/*",
+        "*://www.live-otvet.online/*",
+        "*://otvet.mail.ru/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    }
+  ],
+  "browser_action": {
+    "default_popup": "popup.html",
+    "default_title": "Otvet Blacklist"
+  },
+  "icons": {
+    "16": "icon16.png",
+    "48": "icon48.png",
+    "128": "icon128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "otvet-blacklist@extension",
+      "strict_min_version": "109.0",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    }
+  }
+}
